@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Football Attendance Tracker</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Basic Reset and Font */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Roboto", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 15px 80px;
+      color: #fff;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 15px;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    button {
+      padding: 10px 15px;
+      border-radius: 50px;
+      border: none;
+      font-size: 1rem;
+      outline-offset: 2px;
+      outline-color: transparent;
+      transition: outline-color 0.3s ease;
+    }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus,
+    button:focus {
+      outline-color: #ffea00;
+    }
+
+    input[type="text"] {
+      flex: 1 1 150px;
+    }
+
+    /* Add Button */
+    #addBtn {
+      background: #ff9a00;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #addBtn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    #addBtn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* Player Search */
+    #searchPlayer {
+      padding: 10px 15px;
+      border-radius: 50px;
+      border: none;
+      font-size: 1rem;
+      max-width: 420px;
+      width: 100%;
+      margin-bottom: 15px;
+      outline-offset: 2px;
+      outline-color: transparent;
+      transition: outline-color 0.3s ease;
+    }
+
+    #searchPlayer:focus {
+      outline-color: #ffea00;
+    }
+
+    /* Player List */
+    #players {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 20px;
+    }
+
+    .player-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .player-card:hover {
+      transform: scale(1.02);
+    }
+
+    .player-name {
+      font-size: 1.1rem;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .status-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .status-btn {
+      padding: 8px 15px;
+      border-radius: 50px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s, box-shadow 0.3s;
+      user-select: none;
+      font-size: 0.9rem;
+      min-width: 50px;
+      justify-content: center;
+    }
+
+    .status-btn:hover:not(:disabled),
+    .status-btn:focus:not(:disabled) {
+      transform: scale(1.1);
+      box-shadow: 0 0 8px 3px #ffea00;
+      outline: none;
+    }
+
+    .status-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* Active Status */
+    .status-btn.active {
+      box-shadow: 0 0 10px 3px #ffea00;
+      transform: scale(1.15);
+      font-weight: 800;
+    }
+
+    .in-btn {
+      background: linear-gradient(45deg, #28a745, #4ade80);
+    }
+
+    .out-btn {
+      background: linear-gradient(45deg, #dc3545, #f87171);
+    }
+
+    /* Summary */
+    #summary {
+      margin-top: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      user-select: none;
+    }
+
+    /* Control Buttons */
+    .control-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .control-btn {
+      padding: 10px 20px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+      user-select: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+      min-width: 130px;
+    }
+
+    .control-btn:hover:not(:disabled),
+    .control-btn:focus:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      outline: none;
+    }
+
+    #reset {
+      background: #ff9800;
+    }
+
+    #deleteAll {
+      background: #b91c1c;
+    }
+
+    #downloadCSV {
+      background: #0d6efd;
+    }
+
+    .control-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* Status Lists */
+    .status-lists {
+      margin-top: 25px;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      user-select: none;
+    }
+
+    .status-lists h3 {
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ffea00;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    li {
+      padding: 6px 12px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.2);
+      font-weight: 500;
+      font-size: 0.95rem;
+      user-select: text;
+    }
+
+    li.empty {
+      color: #ccc;
+      font-style: italic;
+      background: transparent;
+      user-select: none;
+    }
+
+    /* History Panel */
+    #historyPanel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 260px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px 20px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      color: #fff;
+      font-size: 0.85rem;
+      z-index: 1000;
+      user-select: none;
+    }
+
+    #historyPanel h3 {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+      color: #ffea00;
+    }
+
+    #historyPanel .history-date {
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 5px;
+      word-break: break-word;
+    }
+
+    #historyPanel .history-date strong {
+      font-weight: 700;
+    }
+
+    #clearHistoryBtn {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #b91c1c;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-size: 0.85rem;
+      width: 90%;
+    }
+
+    #clearHistoryBtn:hover,
+    #clearHistoryBtn:focus {
+      background: #f44336;
+      outline: none;
+    }
+
+    /* Toast Notifications */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      font-weight: 700;
+      font-size: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 1500;
+      user-select: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 450px) {
+      #players,
+      .status-lists {
+        width: 95%;
+      }
+
+      #historyPanel {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        width: 100%;
+        max-height: 180px;
+        border-radius: 15px 15px 0 0;
+        padding: 10px 15px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Football Attendance Tracker</h1>
+
+  <div class="top-bar">
+    <input type="date" id="attendanceDate" aria-label="Select attendance date" />
+    <input
+      type="text"
+      id="newPlayer"
+      placeholder="Enter player name"
+      aria-label="New player name"
+    />
+    <button id="addBtn" aria-label="Add player" disabled>
+      <!-- Plus Icon SVG -->
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        height="16"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        width="16"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Add Player
+    </button>
+  </div>
+
+  <input
+    type="search"
+    id="searchPlayer"
+    placeholder="Search players..."
+    aria-label="Search players"
+  />
+
+  <div id="players" aria-live="polite" aria-relevant="additions"></div>
+
+  <div id="summary" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="control-buttons">
+    <button id="downloadCSV" class="control-btn" aria-label="Download attendance CSV">
+      <!-- Download Icon SVG -->
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        height="18"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        width="18"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"
+        />
+      </svg>
+      Download CSV
+    </button>
+    <button id="reset" class="control-btn" aria-label="Reset attendance">Reset Attendance</button>
+    <button id="deleteAll" class="control-btn" aria-label="Delete all players">Delete All Players</button>
+  </div>
+
+  <div class="status-lists" aria-label="Attendance lists">
+    <h3>Players In ✅</h3>
+    <ul id="inList"></ul>
+    <h3>Players Out ❌</h3>
+    <ul id="outList"></ul>
+  </div>
+
+  <div id="historyPanel" aria-label="Attendance history" role="region" tabindex="0">
+    <h3>Attendance History</h3>
+    <div id="historyEntries"></div>
+    <button id="clearHistoryBtn" aria-label="Clear attendance history">Clear History</button>
+  </div>
+
+  <div id="toast" role="alert" aria-live="assertive"></div>
+
+  <script>
+    (() => {
+      // ----- Cached DOM Elements -----
+      const attendanceDate = document.getElementById("attendanceDate");
+      const newPlayerInput = document.getElementById("newPlayer");
+      const addBtn = document.getElementById("addBtn");
+      const playersContainer = document.getElementById("players");
+      const inList = document.getElementById("inList");
+      const outList = document.getElementById("outList");
+      const summary = document.getElementById("summary");
+      const downloadCSVBtn = document.getElementById("downloadCSV");
+      const resetBtn = document.getElementById("reset");
+      const deleteAllBtn = document.getElementById("deleteAll");
+      const historyPanel = document.getElementById("historyPanel");
+      const historyEntries = document.getElementById("historyEntries");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const searchPlayerInput = document.getElementById("searchPlayer");
+      const toast = document.getElementById("toast");
+
+      // ----- Data Storage Keys -----
+      const STORAGE_PLAYERS = "footballAttendancePlayers";
+      const STORAGE_ATTENDANCE = "footballAttendanceRecords";
+      const STORAGE_HISTORY = "footballAttendanceHistory";
+
+      // ----- State -----
+      let players = [];
+      let attendance = {};
+      let history = {};
+      let filteredPlayers = [];
+
+      // ----- Initialize Date to Today -----
+      function setTodayDate() {
+        const today = new Date();
+        attendanceDate.value = today.toISOString().slice(0, 10);
+      }
+
+      // ----- Load Data from localStorage -----
+      function loadData() {
+        const playersData = localStorage.getItem(STORAGE_PLAYERS);
+        players = playersData ? JSON.parse(playersData) : [];
+
+        const attendanceData = localStorage.getItem(STORAGE_ATTENDANCE);
+        attendance = attendanceData ? JSON.parse(attendanceData) : {};
+
+        const historyData = localStorage.getItem(STORAGE_HISTORY);
+        history = historyData ? JSON.parse(historyData) : {};
+      }
+
+      // ----- Save Data to localStorage -----
+      function savePlayers() {
+        localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players));
+      }
+
+      function saveAttendance() {
+        localStorage.setItem(STORAGE_ATTENDANCE, JSON.stringify(attendance));
+      }
+
+      function saveHistory() {
+        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+      }
+
+      // ----- Toast Notification -----
+      let toastTimeout;
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3000);
+      }
+
+      // ----- Render Players (with filtering) -----
+      function renderPlayers() {
+        playersContainer.innerHTML = "";
+
+        if (!filteredPlayers.length) {
+          playersContainer.innerHTML =
+            '<p style="text-align:center;opacity:0.7;">No players found.</p>';
+          updateSummary();
+          renderStatusLists();
+          return;
+        }
+
+        filteredPlayers.forEach((name) => {
+          const card = document.createElement("div");
+          card.className = "player-card";
+          card.tabIndex = 0;
+          card.setAttribute("aria-label", `${name}, attendance status`);
+
+          const playerNameEl = document.createElement("div");
+          playerNameEl.className = "player-name";
+          playerNameEl.textContent = name;
+
+          // Status Buttons Container
+          const statusBtns = document.createElement("div");
+          statusBtns.className = "status-buttons";
+
+          // In Button
+          const btnIn = document.createElement("button");
+          btnIn.className = "status-btn in-btn";
+          btnIn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            In
+          `;
+          btnIn.setAttribute("aria-pressed", attendance[name] === "In" ? "true" : "false");
+          btnIn.addEventListener("click", () => {
+            markAttendance(name, "In");
+          });
+
+          // Out Button
+          const btnOut = document.createElement("button");
+          btnOut.className = "status-btn out-btn";
+          btnOut.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Out
+          `;
+          btnOut.setAttribute("aria-pressed", attendance[name] === "Out" ? "true" : "false");
+          btnOut.addEventListener("click", () => {
+            markAttendance(name, "Out");
+          });
+
+          // Highlight active status
+          btnIn.classList.toggle("active", attendance[name] === "In");
+          btnOut.classList.toggle("active", attendance[name] === "Out");
+
+          statusBtns.appendChild(btnIn);
+          statusBtns.appendChild(btnOut);
+
+          card.appendChild(playerNameEl);
+          card.appendChild(statusBtns);
+
+          playersContainer.appendChild(card);
+        });
+
+        updateSummary();
+        renderStatusLists();
+        updateControlsState();
+      }
+
+      // ----- Mark Attendance -----
+      function markAttendance(name, status) {
+        attendance[name] = status;
+        saveAttendance();
+        saveToHistory();
+        renderPlayers();
+        renderHistory();
+        showToast(`Marked ${name} as "${status}"`);
+      }
+
+      // ----- Update Summary -----
+      function updateSummary() {
+        const total = players.length;
+        const inCount = Object.values(attendance).filter((s) => s === "In").length;
+        const outCount = Object.values(attendance).filter((s) => s === "Out").length;
+
+        summary.textContent = `Total Players: ${total} | In: ${inCount} | Out: ${outCount}`;
+      }
+
+      // ----- Render Players in InList and OutList -----
+      function renderStatusLists() {
+        inList.innerHTML = "";
+        outList.innerHTML = "";
+
+        const inPlayers = players.filter((p) => attendance[p] === "In");
+        const outPlayers = players.filter((p) => attendance[p] === "Out");
+
+        if (inPlayers.length === 0) {
+          const li = document.createElement("li");
+          li.className = "empty";
+          li.textContent = "No players marked In";
+          inList.appendChild(li);
+        } else {
+          inPlayers.forEach((p) => {
+            const li = document.createElement("li");
+            li.textContent = p;
+            inList.appendChild(li);
+          });
+        }
+
+        if (outPlayers.length === 0) {
+          const li = document.createElement("li");
+          li.className = "empty";
+          li.textContent = "No players marked Out";
+          outList.appendChild(li);
+        } else {
+          outPlayers.forEach((p) => {
+            const li = document.createElement("li");
+            li.textContent = p;
+            outList.appendChild(li);
+          });
+        }
+      }
+
+      // ----- Add Player -----
+      function addPlayer() {
+        const name = newPlayerInput.value.trim();
+        if (!name) return;
+        if (players.includes(name)) {
+          showToast(`Player "${name}" already exists!`);
+          return;
+        }
+        players.push(name);
+        attendance[name] = null;
+        savePlayers();
+        saveAttendance();
+        filterPlayers();
+        renderPlayers();
+        newPlayerInput.value = "";
+        addBtn.disabled = true;
+        showToast(`Added player "${name}"`);
+      }
+
+      // ----- Delete All Players (with confirmation) -----
+      function deleteAllPlayers() {
+        if (
+          confirm(
+            "Are you sure you want to delete ALL players and attendance data? This action cannot be undone."
+          )
+        ) {
+          players = [];
+          attendance = {};
+          history = {};
+          savePlayers();
+          saveAttendance();
+          saveHistory();
+          filterPlayers();
+          renderPlayers();
+          renderHistory();
+          showToast("All players and attendance deleted.");
+        }
+      }
+
+      // ----- Reset Attendance (with confirmation) -----
+      function resetAttendance() {
+        if (
+          confirm(
+            "Are you sure you want to reset all attendance marks? Players will remain."
+          )
+        ) {
+          players.forEach((p) => {
+            attendance[p] = null;
+          });
+          saveAttendance();
+          renderPlayers();
+          showToast("Attendance reset.");
+        }
+      }
+
+      // ----- Download CSV -----
+      function downloadCSV() {
+        if (!players.length) {
+          showToast("No players to download.");
+          return;
+        }
+
+        let csvContent = "Player Name,Attendance Status,Date\n";
+        players.forEach((player) => {
+          let status = attendance[player] || "Not marked";
+          csvContent += `${escapeCSV(player)},${status},${attendanceDate.value}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `attendance_${attendanceDate.value}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("CSV downloaded.");
+      }
+
+      // Escape CSV values containing commas or quotes
+      function escapeCSV(value) {
+        if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+          return '"' + value.replace(/"/g, '""') + '"';
+        }
+        return value;
+      }
+
+      // ----- Save Current Attendance to History -----
+      function saveToHistory() {
+        const dateKey = attendanceDate.value;
+        if (!dateKey) return;
+
+        // Copy current attendance for this date
+        history[dateKey] = history[dateKey] || {};
+        players.forEach((p) => {
+          if (attendance[p]) {
+            history[dateKey][p] = attendance[p];
+          }
+        });
+
+        // Add last modified timestamp
+        history[dateKey]._lastModified = new Date().toISOString();
+
+        saveHistory();
+      }
+
+      // ----- Render History -----
+      function renderHistory() {
+        historyEntries.innerHTML = "";
+
+        const sortedDates = Object.keys(history).sort((a, b) => (a < b ? 1 : -1));
+        if (sortedDates.length === 0) {
+          historyEntries.innerHTML = "<p style='text-align:center;opacity:0.6;'>No history yet.</p>";
+          return;
+        }
+
+        sortedDates.forEach((dateKey) => {
+          const dateData = history[dateKey];
+          const container = document.createElement("div");
+          container.className = "history-date";
+          const readableDate = new Date(dateKey).toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+
+          let html = `<strong>${readableDate}</strong>`;
+
+          // Show last modified time below date
+          if (dateData._lastModified) {
+            const modDate = new Date(dateData._lastModified);
+            html += `<br /><small>Last updated: ${modDate.toLocaleString()}</small>`;
+          }
+
+          // List players and their statuses
+          Object.entries(dateData).forEach(([player, status]) => {
+            if (player !== "_lastModified") {
+              html += `<br />${player}: <strong>${status}</strong>`;
+            }
+          });
+
+          container.innerHTML = html;
+          historyEntries.appendChild(container);
+        });
+      }
+
+      // ----- Clear History (with confirmation) -----
+      function clearHistory() {
+        if (confirm("Clear entire attendance history?")) {
+          history = {};
+          saveHistory();
+          renderHistory();
+          showToast("History cleared.");
+        }
+      }
+
+      // ----- Update Control Buttons State -----
+      function updateControlsState() {
+        const hasPlayers = players.length > 0;
+        const hasMarkedAttendance = Object.values(attendance).some((val) => val === "In" || val === "Out");
+
+        addBtn.disabled = newPlayerInput.value.trim() === "";
+        downloadCSVBtn.disabled = !hasPlayers;
+        resetBtn.disabled = !hasMarkedAttendance;
+        deleteAllBtn.disabled = !hasPlayers;
+        clearHistoryBtn.disabled = Object.keys(history).length === 0;
+      }
+
+      // ----- Filter Players by Search -----
+      function filterPlayers() {
+        const query =
+        searchPlayerInput.value.trim().toLowerCase();
+        if (!query) {
+          filteredPlayers = [...players];
+        } else {
+          filteredPlayers = players.filter((p) => p.toLowerCase().includes(query));
+        }
+        renderPlayers();
+      }
+
+      // ----- Event Listeners -----
+      addBtn.addEventListener("click", addPlayer);
+      newPlayerInput.addEventListener("input", () => {
+        addBtn.disabled = newPlayerInput.value.trim() === "";
+      });
+      newPlayerInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") addPlayer();
+      });
+
+      deleteAllBtn.addEventListener("click", deleteAllPlayers);
+      resetBtn.addEventListener("click", resetAttendance);
+      downloadCSVBtn.addEventListener("click", downloadCSV);
+      clearHistoryBtn.addEventListener("click", clearHistory);
+      searchPlayerInput.addEventListener("input", filterPlayers);
+      attendanceDate.addEventListener("change", () => {
+        saveToHistory();
+        renderHistory();
+      });
+
+      // ----- Initialize App -----
+      function init() {
+        setTodayDate();
+        loadData();
+        filteredPlayers = [...players];
+        renderPlayers();
+        renderHistory();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
